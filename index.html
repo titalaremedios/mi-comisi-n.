@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-cuadra-version="0.80.0">
+<html lang="es" data-cuadra-version="0.81.0">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -4113,8 +4113,7 @@
       }
       .home-main-metric,
       .home-main-metric.primary,
-      .home-main-metric.pending,
-      #homeExtraCommissionCard{
+      .home-main-metric.pending{
         grid-column:1/-1!important;
         width:100%!important;
         max-width:none!important;
@@ -5018,12 +5017,6 @@
           <div class="home-main-metrics">
             <div class="home-main-metric primary"><span>Vendido en esa jornada</span><strong id="homeTodaySold">0 €</strong></div>
             <div class="home-main-metric"><span class="help-label">Comisión estimada de esta jornada <button class="help-btn" type="button" data-help="comision" aria-label="Ayuda sobre comisión estimada de esta jornada">?</button></span><strong id="homeCommissionEstimate">0 €</strong><small id="homeCommissionNote">El porcentaje de cada categoría depende del tramo general alcanzado</small></div>
-            <div class="home-main-metric hidden" id="homeExtraCommissionCard">
-              <span>Comisiones de Extras</span>
-              <div id="homeExtraCommissionList" style="width:100%;margin-top:8px"></div>
-              <div class="extra-finance-row" style="margin-top:8px"><span>Total de referencia</span><strong id="homeExtraCommission">0 €</strong></div>
-              <small>Activos y finalizados se muestran por separado. No se suman a la comisión ordinaria.</small>
-            </div>
             <div class="home-main-metric pending"><span class="help-label">Pendiente de liquidar <button class="help-btn" type="button" data-help="pendiente" aria-label="Ayuda sobre pendiente de liquidar">?</button></span><strong id="homePendingLiquidation">0 €</strong></div>
           </div>
           <button class="btn primary full home-journey-btn" id="homeJourneyBtn" type="button">＋ Registrar jornada anterior</button>
@@ -6148,7 +6141,7 @@
               <strong>Versión de Cuenta Clara</strong>
               <span id="updateHelpText">Busca la última versión publicada y recarga la app.</span>
             </div>
-            <span class="version-badge" id="appVersionBadge">v0.80.0</span>
+            <span class="version-badge" id="appVersionBadge">v0.81.0</span>
           </div>
           <button class="btn secondary full" id="updateAppBtn" type="button">↻ Actualizar Cuenta Clara</button>
           <div class="update-status" id="updateStatus" aria-live="polite"></div>
@@ -6174,7 +6167,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
-const APP_VERSION = "0.80.0";
+const APP_VERSION = "0.81.0";
 
 /* ===== Cuenta Clara · licencia online ===== */
 const LICENSE_API_URL="https://sqrabuanhcrddbaemqcv.supabase.co/functions/v1/validate-license";
@@ -7292,27 +7285,6 @@ function renderHomeFocus(month){
   const altoTxt=dayCommission.highPct ? `${String(dayCommission.highPct).replace('.',',')} %` : '0 %';
   const muyAltoTxt=dayCommission.veryHighPct ? `${String(dayCommission.veryHighPct).replace('.',',')} %` : '0 %';
   $('homeCommissionNote').textContent=`Tramo actual: normal ${tramoTxt} · alto ${altoTxt} · muy alto ${muyAltoTxt}`;
-
-  const monthExtras=extraCampaignsForMonth(monthKeyForObject(month)).map(normalizeExtra);
-  const extraTotal=monthExtras.reduce((a,e)=>a+Number(e.commission||0),0);
-  const extraCard=$('homeExtraCommissionCard');
-  if(extraCard){
-    const hasExtras=monthExtras.length>0;
-    extraCard.classList.toggle('hidden',!hasExtras);
-    if(hasExtras){
-      setMoneyText('homeExtraCommission',extraTotal);
-      const box=$('homeExtraCommissionList');
-      if(box){
-        box.innerHTML=monthExtras.map(e=>{
-          const status=e.endedMonth
-            ? '✅ Finalizado · pendiente de cobrar'
-            : '🟢 Activo';
-          return `<div class="extra-finance-row"><span>${e.name}<small style="display:block;margin-top:2px">${status}</small></span><strong>${fmt(e.commission)}</strong></div>`;
-        }).join('');
-      }
-    }
-  }
-
   $('homeTodayDate').textContent=new Date(targetDate+'T12:00:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase());
   const sched=scheduleForDate(targetDate);
   $('homeWorkBadge').textContent=sched.work?'Día de trabajo':'Libranza';

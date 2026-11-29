@@ -417,3 +417,9 @@ v0.41.0
   - estado Activo o Finalizado · pendiente de cobrar en nómina.
 - El total general queda solo como referencia secundaria.
 - No se cambia ningún cálculo.
+
+
+## v0.81.0 — Comisión de Extras sin duplicar
+- Se mantiene solo el bloque mensual junto a la proyección.
+- Se elimina la copia dentro de “Tu jornada anterior”.
+- No cambia ningún cálculo ni dato.
