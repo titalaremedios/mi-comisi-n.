@@ -423,3 +423,9 @@ v0.41.0
 - Se mantiene solo el bloque mensual junto a la proyección.
 - Se elimina la copia dentro de “Tu jornada anterior”.
 - No cambia ningún cálculo ni dato.
+
+
+## v82
+Comisiones dentro de Extras.
+## v83
+Rascas aplazados incorporados hoy entran en la liquidación de hoy; jornadas ordinarias conservan su corte anterior. Detalle en histórico.

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-cuadra-version="0.81.0">
+<html lang="es" data-cuadra-version="0.83.0">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -6142,7 +6142,7 @@
               <strong>Versión de Cuenta Clara</strong>
               <span id="updateHelpText">Busca la última versión publicada y recarga la app.</span>
             </div>
-            <span class="version-badge" id="appVersionBadge">v0.81.0</span>
+            <span class="version-badge" id="appVersionBadge">v0.83.0</span>
           </div>
           <button class="btn secondary full" id="updateAppBtn" type="button">↻ Actualizar Cuenta Clara</button>
           <div class="update-status" id="updateStatus" aria-live="polite"></div>
@@ -6168,7 +6168,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
-const APP_VERSION = "0.81.0";
+const APP_VERSION = "0.83.0";
 
 /* ===== Cuenta Clara · licencia online ===== */
 const LICENSE_API_URL="https://sqrabuanhcrddbaemqcv.supabase.co/functions/v1/validate-license";
@@ -6887,7 +6887,7 @@ function settlementHasNegativeCarry(settlementId){
 }
 function closeNegativeSettlement(){
   const cutoff=previousIsoDate(isoToday());
-  const stats=pendingLiquidationStats(cutoff);
+  const stats=pendingLiquidationStats(cutoff,isoToday());
   if(stats.amount>0){
     alert("Esta liquidación tiene un importe positivo. Usa el botón normal de confirmar liquidación.");
     return;
@@ -6917,17 +6917,17 @@ function closeNegativeSettlement(){
     : "Liquidación cerrada.");
 }
 
-function pendingEntries(cutoffDate=null){
+function pendingEntries(cutoffDate=null, deferredCutoffDate=cutoffDate){
   ensureExtraClosureRegistry();
   const start=data.liquidationTrackingStart || "0000-01-01";
   const days=allDays().filter(x=>x.date>=start && !x.day.settlementId && (!cutoffDate || x.date<=cutoffDate));
   const deposits=allAccountDeposits().filter(x=>x.date>=start && !x.deposit.settlementId && (!cutoffDate || x.date<=cutoffDate));
-  const deferred=deferredScratchReleasedPending().filter(x=>x.date>=start && (!cutoffDate || x.date<=cutoffDate));
+  const deferred=deferredScratchReleasedPending().filter(x=>x.date>=start && (!deferredCutoffDate || x.date<=deferredCutoffDate));
   const extraCloses=allExtraClosures().filter(x=>x.date>=start && !x.closure.settlementId && Number(x.closure.amount||0)>0 && (!cutoffDate || x.date<=cutoffDate));
   return [...days,...deposits,...deferred,...extraCloses].sort((a,b)=>a.date.localeCompare(b.date) || (a.kind==='day'?-1:1));
 }
-function pendingLiquidationStats(cutoffDate=null){
-  const entries=pendingEntries(cutoffDate);
+function pendingLiquidationStats(cutoffDate=null, deferredCutoffDate=cutoffDate){
+  const entries=pendingEntries(cutoffDate,deferredCutoffDate);
   const grossAmount=entries.reduce((a,x)=>a+pendingEntryAmount(x),0);
   const ordinaryAmount=entries.filter(x=>x.kind==='day'||x.kind==='deferredScratch').reduce((a,x)=>a+pendingEntryAmount(x),0);
   const extraDepositAmount=entries.filter(x=>x.kind==='deposit').reduce((a,x)=>a+pendingEntryAmount(x),0);
@@ -7275,7 +7275,7 @@ function renderHomeFocus(month){
   const day=(month.days||[]).find(d=>d.date===targetDate);
   const sold=Number(day?.sale||0);
   const today=isoToday();
-  const p=pendingLiquidationStats(scheduleForDate(today).liquidation?previousIsoDate(today):null);
+  const p=pendingLiquidationStats(scheduleForDate(today).liquidation?previousIsoDate(today):null,today);
 
   setMoneyText('homeTodaySold',sold);
   setMoneyText('homePendingLiquidation',p.amount);
@@ -7774,7 +7774,7 @@ function render(){
   // La actividad de un día se liquida al día siguiente. Si hoy toca liquidar,
   // la cantidad a cerrar incluye como máximo hasta ayer; lo de hoy queda para la próxima.
   const liquidationCutoff=todaySchedule.liquidation ? previousIsoDate(today) : null;
-  const pstats=pendingLiquidationStats(liquidationCutoff);
+  const pstats=pendingLiquidationStats(liquidationCutoff,today);
   setMoneyText("pendingLiquidation", pstats.amount);
   if(pstats.entries.length){
     const dueDate=nextLiquidationFrom(pstats.to);
@@ -8239,15 +8239,16 @@ function renderSettlementList(){
       return `<div class="settlement-deposit-line">🏦 ${label}: ${fmt(x.deposit.amount)}</div>`;
     }).join('');
     const closeLines=linkedExtraCloses.map(x=>`<div class="settlement-deposit-line">🎟️ Cierre Extra ${x.closure.extraName}: ${fmt(x.closure.amount)}</div>`).join('');
+    const scratchLines=allDeferredScratch().filter(x=>x.pack.deferredSettlementId===s.id).map(x=>`<div class="settlement-deposit-line">Rasca aplazado · ${x.pack.product}: ${fmt(x.amount)}</div>`).join('');
     const normal=Number(s.ordinaryAmount??0);
     const extras=Number(s.extrasAmount??((s.extraDepositAmount||0)+(s.extraCloseAmount||0)));
     const categoryLines=(normal||extras)?`<div class="settlement-deposit-lines"><div class="settlement-deposit-line">🧾 Liquidación normal: ${fmt(normal)}</div><div class="settlement-deposit-line">🎟️ Liquidación por Extras: ${fmt(extras)}</div><div class="settlement-deposit-line"><strong>Total: ${fmt(s.amount)}</strong></div></div>`:'';
-    return `<div class="settlement-item"><div class="settlement-head"><div><strong>${dateLabelShort(s.confirmedAt)} · ${fmt(s.amount)}</strong><div class="mini">Periodo ${dateLabelShort(s.from)}–${dateLabelShort(s.to)} · ${s.dayCount||0} jornadas${s.depositCount?` · ${s.depositCount} ingreso${s.depositCount===1?'':'s'} a cuenta`:''}${s.extraCloseCount?` · ${s.extraCloseCount} cierre${s.extraCloseCount===1?'':'s'} de Extra`:''}</div></div><span class="settlement-status">Liquidada ✅</span></div>${categoryLines}${(depositLines||closeLines)?`<div class="settlement-deposit-lines">${depositLines}${closeLines}</div>`:''}</div>`;
+    return `<div class="settlement-item"><div class="settlement-head"><div><strong>${dateLabelShort(s.confirmedAt)} · ${fmt(s.amount)}</strong><div class="mini">Periodo ${dateLabelShort(s.from)}–${dateLabelShort(s.to)} · ${s.dayCount||0} jornadas${s.depositCount?` · ${s.depositCount} ingreso${s.depositCount===1?'':'s'} a cuenta`:''}${s.extraCloseCount?` · ${s.extraCloseCount} cierre${s.extraCloseCount===1?'':'s'} de Extra`:''}</div></div><span class="settlement-status">Liquidada ✅</span></div>${categoryLines}${(depositLines||closeLines||scratchLines)?`<div class="settlement-deposit-lines">${depositLines}${closeLines}${scratchLines}</div>`:''}</div>`;
   }).join("");
 }
 function confirmCurrentLiquidation(){
   const today=isoToday();
-  const stats=pendingLiquidationStats(previousIsoDate(today));
+  const stats=pendingLiquidationStats(previousIsoDate(today),today);
   if(!stats.entries.length){toast("No hay movimientos anteriores pendientes de liquidar");return;}
   if(stats.amount <= 0){
     toast("Este saldo negativo se arrastrará y se descontará en la siguiente liquidación");
