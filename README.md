@@ -16,7 +16,7 @@ Aplicación web móvil para vendedores de la ONCE orientada al control personal 
 Los datos se guardan localmente en el navegador del dispositivo.
 
 ## Versión
-v0.41.0
+v0.85.0
 
 
 ### Nuevo en v0.22
@@ -429,3 +429,17 @@ v0.41.0
 Comisiones dentro de Extras.
 ## v83
 Rascas aplazados incorporados hoy entran en la liquidación de hoy; jornadas ordinarias conservan su corte anterior. Detalle en histórico.
+
+## v84 — Comisión especial del Extra de Navidad
+- Navidad: 0–134 = 12 %, 135–199 = 13 %, 200–264 = 14 %, 265–334 = 15 %, 335–399 = 16,5 %, desde 400 = 17,5 %.
+- Los demás sorteos extraordinarios conservan los umbrales generales.
+- Se suman ventas físicas y TPV; el porcentaje alcanzado se aplica a toda la venta.
+- Se corrige automáticamente la comisión de las campañas de Navidad guardadas, conservando los porcentajes manuales y todos los datos de ventas, existencias, ingresos y liquidaciones.
+- Rascas sin cambios. Se incluye el manifest para instalación.
+
+## v85 — Estadísticas históricas de rascas
+- En Inicio > Cupones, rascas y activos > Rascas: nuevo resumen de solo lectura por mes seleccionado, año del mes seleccionado o desde siempre.
+- Filtro por producto, con Rasca de Navidad al principio. Total de paquetes registrados y rascas equivalentes según el valor y precio del paquete; no representa ventas individuales comprobadas.
+- Se distinguen paquetes computables, no computables y aplazados pendientes. Los aplazados se cuentan únicamente en su jornada original, no al liberarlos ni al liquidarlos.
+- Los registros antiguos sin detalle de paquetes se indican como incompletos; no se inventan cantidades.
+- Sin cambios en los cálculos de comisiones, ventas ni liquidaciones o en los datos guardados. ZIP con manifest e iconos originales.

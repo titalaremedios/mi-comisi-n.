@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-cuadra-version="0.83.0">
+<html lang="es" data-cuadra-version="0.85.0">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -278,6 +278,18 @@
     .scratch-stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}
     .scratch-stat span{display:block;color:var(--muted);font-size:12px;font-weight:700}
     .scratch-stat strong{display:block;margin-top:5px;font-size:20px}
+    .scratch-history-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+    .scratch-history-filters label{display:block;font-size:13px;font-weight:750;color:var(--muted);margin-bottom:5px}
+    .scratch-history-filters select{width:100%;min-width:0;font:inherit}
+    .scratch-history-totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+    .scratch-history-totals .scratch-stat{padding:10px}
+    .scratch-history-totals .scratch-stat strong{overflow-wrap:anywhere}
+    .scratch-history-row{padding:12px 0;border-top:1px solid var(--line)}
+    .scratch-history-row-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+    .scratch-history-row-head strong{font-size:15px;overflow-wrap:anywhere}
+    .scratch-history-row-head span{white-space:nowrap;font-weight:800;color:var(--primary)}
+    .scratch-history-row .mini{margin-top:5px;line-height:1.55}
+    @media(max-width:380px){.scratch-history-filters{grid-template-columns:1fr}}
     .coupon-box{grid-column:1/-1;background:#f4fbff;border:1px solid #cfeefe;border-radius:18px;padding:14px}
     .coupon-add-grid{display:grid;grid-template-columns:1.2fr 1fr repeat(4,.75fr);gap:8px;align-items:end;margin-top:10px}
     .coupon-selected{display:grid;gap:8px;margin-top:12px}
@@ -5179,6 +5191,33 @@
           <div class="scratch-stat"><span>Venta en rascas</span><strong id="scratchSalesMonth">0 €</strong></div>
           <div class="scratch-stat"><span>Rasca más cargado</span><strong id="scratchTopProduct">—</strong></div>
         </div>
+        <div class="card" style="margin-top:10px" id="scratchHistoryCard">
+          <h2 style="margin-bottom:6px">Estadísticas de rascas</h2>
+          <div class="scratch-history-filters">
+            <div class="field"><label for="scratchHistoryPeriod">Periodo</label>
+              <select id="scratchHistoryPeriod">
+                <option value="month">Mes seleccionado</option>
+                <option value="year">Año del mes seleccionado</option>
+                <option value="all" selected>Desde siempre</option>
+              </select>
+            </div>
+            <div class="field"><label for="scratchHistoryProduct">Rasca</label>
+              <select id="scratchHistoryProduct"><option value="">Todos los rascas</option></select>
+            </div>
+          </div>
+          <div class="mini" id="scratchHistoryPeriodLabel"></div>
+          <div class="scratch-history-totals" aria-live="polite">
+            <div class="scratch-stat"><span>Paquetes registrados</span><strong id="scratchHistoryPacks">0</strong></div>
+            <div class="scratch-stat"><span>Rascas equivalentes</span><strong id="scratchHistoryUnits">0</strong></div>
+            <div class="scratch-stat"><span>Paquetes computables</span><strong id="scratchHistoryComputable">0</strong></div>
+            <div class="scratch-stat"><span>Venta computable</span><strong id="scratchHistorySales">0 €</strong></div>
+            <div class="scratch-stat"><span>Paquetes no computables</span><strong id="scratchHistoryFree">0</strong></div>
+            <div class="scratch-stat"><span>Paquetes aplazados pendientes</span><strong id="scratchHistoryDeferred">0</strong></div>
+          </div>
+          <div id="scratchHistoryList"></div>
+          <div class="mini" id="scratchHistoryLegacy" style="margin-top:8px;line-height:1.5"></div>
+          <div class="mini" style="margin-top:8px;line-height:1.5">Los rascas equivalentes se calculan según el valor y precio del paquete. La app registra paquetes, no la venta individual de cada boleto. Los aplazados ya están incluidos en el total y no se vuelven a sumar al liquidarlos.</div>
+        </div>
         <div class="card" style="margin-top:10px">
           <h2 style="margin-bottom:6px">Desglose de rascas para comisión</h2>
           <div class="mini">La app ya clasifica automáticamente cada rasca según su porcentaje de premios.</div>
@@ -5776,7 +5815,7 @@
         <div class="preview-line"><span>Comisión estimada</span><strong id="extraPreviewCommission">0 €</strong></div>
       </div>
       <p class="mini" style="line-height:1.5;margin-top:12px"><strong>Control independiente por sorteo:</strong> puedes tener Navidad, 11/11 u otros extras a la vez. En “pedidos después” suma los físicos adicionales que te entreguen. Los vendidos por TPV no descuentan tus existencias físicas, pero sí se suman al total vendido del extra.</p>
-      <p class="mini" style="line-height:1.5;margin-top:8px">Escala automática de extraordinarios: hasta 199 = 12 %, 200–299 = 13 %, 300–399 = 14 %, 400–499 = 15 %, 500–599 = 16,5 %, 600 o más = 17,5 %. Si un extra usa otra escala, escribe el porcentaje manual.</p>
+      <p class="mini" style="line-height:1.5;margin-top:8px" id="extraTierHelp">Escala automática de extraordinarios: hasta 199 = 12 %, 200–299 = 13 %, 300–399 = 14 %, 400–499 = 15 %, 500–599 = 16,5 %, 600 o más = 17,5 %. El porcentaje se aplica a todas las ventas del extra.</p>
       <div class="actions" style="margin-top:16px">
         <button class="btn primary full" type="submit">Guardar extra</button>
       </div>
@@ -6142,7 +6181,7 @@
               <strong>Versión de Cuenta Clara</strong>
               <span id="updateHelpText">Busca la última versión publicada y recarga la app.</span>
             </div>
-            <span class="version-badge" id="appVersionBadge">v0.83.0</span>
+            <span class="version-badge" id="appVersionBadge">v0.85.0</span>
           </div>
           <button class="btn secondary full" id="updateAppBtn" type="button">↻ Actualizar Cuenta Clara</button>
           <div class="update-status" id="updateStatus" aria-live="polite"></div>
@@ -6168,7 +6207,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
-const APP_VERSION = "0.83.0";
+const APP_VERSION = "0.85.0";
 
 /* ===== Cuenta Clara · licencia online ===== */
 const LICENSE_API_URL="https://sqrabuanhcrddbaemqcv.supabase.co/functions/v1/validate-license";
@@ -6614,6 +6653,20 @@ const EXTRA_TIERS = [
   {max:599,pct:16.5},
   {max:Infinity,pct:17.5}
 ];
+// v84: el sorteo extraordinario de Navidad tiene sus propios umbrales.
+const EXTRA_CHRISTMAS_TIERS = [
+  {max:134,pct:12},
+  {max:199,pct:13},
+  {max:264,pct:14},
+  {max:334,pct:15},
+  {max:399,pct:16.5},
+  {max:Infinity,pct:17.5}
+];
+const isChristmasExtra = name => {
+  const key=String(name||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim().replace(/\s+/g," ");
+  return ["navidad","extra navidad","extra de navidad","extraordinario de navidad","sorteo extraordinario de navidad","sorteo extra de navidad"].includes(key);
+};
+const isAutoExtraPct = manualPct => manualPct === '' || manualPct === null || manualPct === undefined;
 // Comisión 2026: los tres tipos de comisión avanzan con el MISMO tramo general.
 // El tramo se alcanza con la suma de ventas de TODOS los productos.
 const COMMISSION_BASE_PER_WORKDAY = 142;
@@ -6629,7 +6682,7 @@ const COMMISSION_TIER_RATES = [
   {normal:17.5, high:14.0, veryHigh:10.5}
 ];
 
-const extraPctForUnits = units => EXTRA_TIERS.find(t => Number(units||0) <= t.max)?.pct ?? 12;
+const extraPctForUnits = (units,name) => (isChristmasExtra(name)?EXTRA_CHRISTMAS_TIERS:EXTRA_TIERS).find(t => Number(units||0) <= t.max)?.pct ?? 12;
 const RATE_16 = 580;
 const RATE_175 = 694;
 const tramoGoal = (workDays,t) => workDays * t.rate;
@@ -7066,6 +7119,16 @@ function ensureExtraCampaignRegistry(){
     });
   });
   data.extraCampaigns=[...byId.values()];
+  // Corregir solo la comisión automática de Navidad, también en copias antiguas.
+  // No tocar ventas, fechas, ingresos, stock, cierres ni liquidaciones.
+  const refreshCommission=e=>{
+    if(!e || !isChristmasExtra(e.name) || !isAutoExtraPct(e.manualPct)) return;
+    const normalized=normalizeExtra(e);
+    e.pct=normalized.pct;
+    e.commission=normalized.commission;
+  };
+  data.extraCampaigns.forEach(refreshCommission);
+  months.forEach(([,month])=>(month.extras||[]).forEach(refreshCommission));
   ensureExtraClosureRegistry();
 }
 function monthKeyForObject(month){
@@ -7393,6 +7456,85 @@ function scratchMonthStats(month){
   const top=Object.entries(byProduct).sort((a,b)=>b[1]-a[1])[0];
   return {packs,sales,top:top?`${top[0]} (${top[1]})`:"—",groupSales};
 }
+// v85: estadísticas de solo lectura, independientes de comisiones y liquidación.
+function scratchHistoryProductName(name){
+  const clean=String(name||"").trim().replace(/\s+/g," ");
+  if(["rasca de navidad","rasca navidad","navidad"].includes(clean.toLowerCase())) return "Rasca de Navidad";
+  return clean;
+}
+function scratchHistoryStats(months,period,monthKey,product=""){
+  const totals={packs:0,units:0,unknownUnits:0,computable:0,free:0,deferred:0,deferredTotal:0,sales:0};
+  const byProduct=new Map();
+  let legacySales=0, legacyDays=0;
+  const seenDays=new Set();
+  const add=(target,row)=>{for(const key of Object.keys(totals)) target[key]+=row[key];};
+  for(const [key,month] of Object.entries(months||{})){
+    if(period==="month" && key!==monthKey) continue;
+    if(period==="year" && key.slice(0,4)!==String(monthKey||"").slice(0,4)) continue;
+    for(const day of month.days||[]){
+      if(day.id && seenDays.has(day.id)) continue;
+      if(day.id) seenDays.add(day.id);
+      let detailedSales=0, legacy=false;
+      for(const row of day.scratchPacks||[]){
+        if(!row || row.legacy){legacy=true;continue;}
+        const name=scratchHistoryProductName(row.product);
+        const qty=Number(row.qty);
+        if(!name || !Number.isInteger(qty) || qty<=0){legacy=true;continue;}
+        const price=Number(row.price||scratchCatalogItem(row.product)?.price||scratchCatalogItem(name)?.price||0);
+        const value=Number(row.packValue||(price>0?scratchPackValue(price):0));
+        const perPack=price>0&&value>0?value/price:0;
+        const known=Number.isFinite(perPack)&&perPack>0&&Math.abs(perPack-Math.round(perPack))<1e-8;
+        const free=!!row.firstPackFree;
+        const sales=!free&&Number.isFinite(value)&&value>0?qty*value:0;
+        detailedSales+=sales;
+        if(product && product!==name) continue;
+        const entry={packs:qty,units:known?qty*Math.round(perPack):0,unknownUnits:known?0:qty,computable:free?0:qty,free:free?qty:0,
+          deferred:!free&&row.deferredLiquidation&&!row.deferredSettlementId?qty:0,
+          deferredTotal:!free&&row.deferredLiquidation?qty:0,sales};
+        if(!byProduct.has(name)) byProduct.set(name,{name,...Object.fromEntries(Object.keys(totals).map(k=>[k,0]))});
+        add(byProduct.get(name),entry);
+        add(totals,entry);
+      }
+      const recorded=Number(day.rascas||0);
+      const residual=Number.isFinite(recorded)?Math.max(0,recorded-detailedSales):0;
+      if(legacy||residual>0.005){legacyDays++;legacySales+=residual;}
+    }
+  }
+  if(!product) totals.sales+=legacySales;
+  return {totals,legacySales,legacyDays,products:[...byProduct.values()].sort((a,b)=>
+    Number(b.name==="Rasca de Navidad")-Number(a.name==="Rasca de Navidad") || b.packs-a.packs || a.name.localeCompare(b.name,"es"))};
+}
+function renderScratchHistory(){
+  const periodEl=$("scratchHistoryPeriod"), productEl=$("scratchHistoryProduct");
+  if(!periodEl||!productEl) return;
+  const selectedProduct=productEl.value;
+  const names=new Set(SCRATCH_CATALOG.map(x=>scratchHistoryProductName(x.name)));
+  for(const month of Object.values(data.months||{})){
+    for(const day of month.days||[]) for(const row of day.scratchPacks||[]){
+      if(row&&!row.legacy&&row.product) names.add(scratchHistoryProductName(row.product));
+    }
+  }
+  const sorted=[...names].filter(Boolean).sort((a,b)=>Number(b==="Rasca de Navidad")-Number(a==="Rasca de Navidad")||a.localeCompare(b,"es"));
+  productEl.replaceChildren(new Option("Todos los rascas",""),...sorted.map(name=>new Option(name,name)));
+  productEl.value=names.has(selectedProduct)?selectedProduct:"";
+  const period=periodEl.value, monthKey=currentMonth || isoToday().slice(0,7);
+  const stats=scratchHistoryStats(data.months,period,monthKey,productEl.value);
+  const total=stats.totals;
+  const count=n=>Number(n||0).toLocaleString("es-ES");
+  $("scratchHistoryPeriodLabel").textContent=period==="month"?monthLabel(monthKey):period==="year"?`Año ${monthKey.slice(0,4)}`:"Todos los meses guardados";
+  $("scratchHistoryPacks").textContent=count(total.packs);
+  $("scratchHistoryUnits").textContent=total.unknownUnits?(total.units?count(total.units)+" + sin detalle":"Sin detalle"):count(total.units);
+  $("scratchHistoryComputable").textContent=count(total.computable);
+  $("scratchHistorySales").textContent=fmt(total.sales);
+  $("scratchHistoryFree").textContent=count(total.free);
+  $("scratchHistoryDeferred").textContent=count(total.deferred);
+  $("scratchHistoryList").innerHTML=stats.products.length?stats.products.map(item=>`<div class="scratch-history-row">
+    <div class="scratch-history-row-head"><strong>${escapeAdminHtml(item.name)}</strong><span>${count(item.packs)} paq.</span></div>
+    <div class="mini">${item.unknownUnits?(item.units?count(item.units)+" equivalentes + sin detalle":"Unidades sin detalle"):count(item.units)+" rascas equivalentes"} · ${fmt(item.sales)} computables</div>
+    <div class="mini">${count(item.computable)} paq. computables · ${count(item.free)} no computables${item.deferredTotal?` · ${count(item.deferredTotal)} aplazados (${count(item.deferred)} pendientes)`:""}</div>
+  </div>`).join(""):'<div class="mini" style="margin-top:10px">No hay paquetes registrados para esta selección.</div>';
+  $("scratchHistoryLegacy").textContent=stats.legacyDays?`Hay ${stats.legacyDays} jornada(s) con registros sin desglose completo${stats.legacySales>0.005?` (${fmt(stats.legacySales)} sin atribuir a productos)`:""}. No se pueden recuperar sus paquetes ni unidades exactos.`:"";
+}
 function commissionSalesForDay(day){
   const d=day||{};
   let normal=Number(d.pasivo||0)+Number(d.activo||0);
@@ -7500,7 +7642,17 @@ function normalizeExtra(e){
   const totalStock = initialStock + additionalStock;
   const remaining = totalStock - physicalSold;
   const totalSold = physicalSold + tpvSold;
-  return {...e,initialStock,additionalStock,physicalSold,tpvSold,totalStock,remaining,totalSold};
+  const normalized={...e,initialStock,additionalStock,physicalSold,tpvSold,totalStock,remaining,totalSold};
+  if(isChristmasExtra(e.name) && isAutoExtraPct(e.manualPct)){
+    const pct=extraPctForUnits(totalSold,e.name);
+    // Conservar la base monetaria registrada: corregimos exclusivamente el porcentaje.
+    const sales=Number(e.sales ?? (totalSold*Number(e.unitPrice||0)));
+    if(Number.isFinite(sales)){
+      normalized.pct=pct;
+      normalized.commission=sales*pct/100;
+    }
+  }
+  return normalized;
 }
 function sumExtras(month){
   const extras = extraCampaignsForMonth(monthKeyForObject(month)).map(normalizeExtra);
@@ -7512,10 +7664,10 @@ function sumExtras(month){
     commission:a.commission+Number(e.commission||0)
   }),{campaigns:0,units:0,tpv:0,sales:0,commission:0});
 }
-function extraDerived(physicalSold,tpvSold,unitPrice,manualPct){
+function extraDerived(physicalSold,tpvSold,unitPrice,manualPct,name){
   const physical=Number(physicalSold||0), tpv=Number(tpvSold||0), p=Number(unitPrice||0);
   const u=physical+tpv;
-  const pct = manualPct === '' || manualPct === null || manualPct === undefined ? extraPctForUnits(u) : Number(manualPct);
+  const pct = isAutoExtraPct(manualPct) ? extraPctForUnits(u,name) : Number(manualPct);
   const sales=u*p;
   return {units:u,pct,sales,commission:sales*pct/100};
 }
@@ -7953,6 +8105,7 @@ function render(){
   $("scratchRestSales").textContent = fmt(scratchStats.groupSales.resto);
   $("scratchHighSales").textContent = fmt(scratchStats.groupSales.alto);
   $("scratchVeryHighSales").textContent = fmt(scratchStats.groupSales.muy_alto);
+  renderScratchHistory();
   const couponStats=couponMonthStats(month);
   renderCollaboratorSummaries(month);
   $("couponDrawCount").textContent=couponStats.draws;
@@ -9517,7 +9670,12 @@ function updateExtraPreview(){
   const tpv=Number($("extraTpvSold").value||0);
   const price=Number($("extraUnitPrice").value||0);
   const manual=$("extraManualPct").value;
-  const d=extraDerived(physical,tpv,price,manual);
+  const name=$("extraName").value;
+  const d=extraDerived(physical,tpv,price,manual,name);
+  $("extraTierHelp").textContent=(isChristmasExtra(name)
+    ? "Escala especial del Extra de Navidad: hasta 134 = 12 %, 135–199 = 13 %, 200–264 = 14 %, 265–334 = 15 %, 335–399 = 16,5 %, 400 o más = 17,5 %."
+    : "Escala general de extraordinarios: hasta 199 = 12 %, 200–299 = 13 %, 300–399 = 14 %, 400–499 = 15 %, 500–599 = 16,5 %, 600 o más = 17,5 %.")
+    +" El porcentaje se aplica a todas las ventas del extra. Si indicas un porcentaje manual, prevalece ese valor.";
   $("extraPreviewStock").textContent=initial+additional;
   $("extraPreviewRemaining").textContent=(initial+additional)-physical;
   $("extraPreviewUnits").textContent=d.units;
@@ -9653,6 +9811,7 @@ $("salesCheckForm")?.addEventListener("submit",e=>{
   toast("Control de diferencia guardado");
 });
 ["extraInitialStock","extraAdditionalStock","extraPhysicalSold","extraTpvSold","extraUnitPrice","extraManualPct"].forEach(id=>$(id).addEventListener("input",updateExtraPreview));
+$("extraName").addEventListener("change",updateExtraPreview);
 ["pasivo","activo","pagos","tarjeta","cashOpening","cashCounted"].forEach(id=>$(id).addEventListener("input",updateDayPreview));
 $("bonoQty").addEventListener("input",()=>syncPasivoFromCoupons(true));
 $("dayDate").addEventListener("change",()=>{ updateBonoAvailability(); syncPasivoFromCoupons(true); });
@@ -9709,7 +9868,7 @@ $("extraForm").addEventListener("submit",e=>{
     return;
   }
 
-  const derived=extraDerived(physicalSold,tpvSold,unitPrice,manualPct);
+  const derived=extraDerived(physicalSold,tpvSold,unitPrice,manualPct,name);
   const previous=editingId?extraCampaignById(editingId):null;
   const entry={
     id: editingId || ("x"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),
@@ -9902,7 +10061,7 @@ function updateExtraSalesAddPreview(){
   const addTpv=Math.max(0,Math.round(Number($("extraSalesTpvAdd")?.value||0)));
   const physical=e.physicalSold+addPhysical;
   const tpv=e.tpvSold+addTpv;
-  const d=extraDerived(physical,tpv,e.unitPrice,e.manualPct);
+  const d=extraDerived(physical,tpv,e.unitPrice,e.manualPct,e.name);
   $("extraSalesPhysicalTotal").textContent=physical;
   $("extraSalesTpvTotal").textContent=tpv;
   $("extraSalesGrandTotal").textContent=d.units;
@@ -9943,7 +10102,7 @@ $("extraSalesForm").addEventListener("submit",e=>{
     alert(`Con esta suma tendrías ${physicalSold} físicos vendidos, pero solo ${totalStock} recibidos. Revisa existencias o suma primero los recibidos.`);
     return;
   }
-  const d=extraDerived(physicalSold,tpvSold,current.unitPrice,current.manualPct);
+  const d=extraDerived(physicalSold,tpvSold,current.unitPrice,current.manualPct,current.name);
   raw.initialStock=current.initialStock;
   raw.additionalStock=current.additionalStock;
   raw.physicalSold=physicalSold;
@@ -10321,6 +10480,8 @@ $("dailyWelcomeBtn")?.addEventListener("click",()=>{
 });
 
 
+$("scratchHistoryPeriod").addEventListener("change",renderScratchHistory);
+$("scratchHistoryProduct").addEventListener("change",renderScratchHistory);
 render();
 if(localStorage.getItem("cuenta_clara_onboarding_done")!=="1"){
   openFirstRunOnboarding(false);
@@ -10379,7 +10540,7 @@ const CUADRA_HELP = {
   extras:{
     title:"Extras",
     text:"Cada extra se controla por separado. Puedes indicar su precio, los cupones físicos recibidos, los vendidos físicamente, los vendidos por TPV y los ingresos a cuenta.",
-    example:"La comisión de extras se calcula aparte de la comisión ordinaria."
+    example:"La comisión de extras se calcula aparte de la ordinaria. Navidad tiene umbrales especiales (135, 200, 265, 335 y 400 cupones); el porcentaje alcanzado se aplica al total de ventas físicas y TPV."
   },
   caja:{
     title:"Control de caja",
