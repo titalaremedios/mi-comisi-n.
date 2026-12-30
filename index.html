@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-cuadra-version="0.85.0">
+<html lang="es" data-cuadra-version="0.87.0">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -4815,6 +4815,20 @@
     white-space:nowrap;
     font-size:20px;
   }
+
+    .scratch-catalog-panel{margin-top:10px;border:1px solid var(--line);border-radius:16px;padding:12px;background:#fff}
+    .scratch-catalog-panel summary{cursor:pointer;font-weight:800;color:#17675c;line-height:1.35}
+    .scratch-catalog-list{display:grid;gap:8px;margin-top:12px}
+    .scratch-catalog-row{border:1px solid var(--line);padding:10px;border-radius:12px;background:#f8fbfa;display:grid;gap:8px}
+    .scratch-catalog-row strong{display:block;overflow-wrap:anywhere;font-size:14px}
+    .scratch-catalog-row .mini{line-height:1.4;margin-top:3px}
+    .scratch-catalog-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:end}
+    .scratch-catalog-actions select,.scratch-catalog-actions button{width:100%;min-width:0;font-size:13px;min-height:44px}
+    .scratch-catalog-form{display:grid;gap:10px;margin-top:12px}
+    .scratch-catalog-form .field{margin:0}
+    .scratch-catalog-form input,.scratch-catalog-form select{width:100%;min-width:0}
+    .scratch-catalog-meta{color:var(--muted)}
+    @media(max-width:350px){.scratch-catalog-actions{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -6094,6 +6108,36 @@
         <div id="collaboratorSettingsList" class="collab-settings-list"></div>
       </div>
 
+      <div class="settings-section" id="scratchCatalogSettingsSection">
+        <h3>🎟️ Gestionar catálogo de rascas</h3>
+        <div class="mini">Finaliza los que ya no vendes. Desaparecen de Nueva jornada, pero conservan sus ventas anteriores. Los cambios se guardan automáticamente.</div>
+        <details class="scratch-catalog-panel">
+          <summary id="scratchCatalogActiveTitle">Rascas a la venta</summary>
+          <div class="scratch-catalog-list" id="scratchCatalogActiveList"></div>
+        </details>
+        <details class="scratch-catalog-panel">
+          <summary id="scratchCatalogRetiredTitle">Rascas finalizados</summary>
+          <div class="scratch-catalog-list" id="scratchCatalogRetiredList"></div>
+        </details>
+        <details class="scratch-catalog-panel">
+          <summary>＋ Añadir nuevo rasca</summary>
+          <div class="scratch-catalog-form">
+            <div class="field"><label for="catalogNewName">Nombre</label><input id="catalogNewName" type="text" maxlength="70" placeholder="Nombre del rasca"></div>
+            <div class="field"><label for="catalogNewPrice">Precio por rasca (€)</label><input id="catalogNewPrice" type="number" min="0.01" max="100" step="0.01" inputmode="decimal" placeholder="1"></div>
+            <div class="field"><label for="catalogNewPrize">Porcentaje de premios (%)</label><input id="catalogNewPrize" type="number" min="0" max="100" step="0.01" inputmode="decimal" placeholder="59"></div>
+            <div class="field"><label for="catalogNewGroup">Grupo de comisión</label><select id="catalogNewGroup">
+              <option value="">Selecciona el grupo</option><option value="resto">Resto de productos</option><option value="alto">Alto % de premios</option><option value="muy_alto">Muy alto % de premios</option>
+            </select></div>
+            <div class="field"><label for="catalogNewUnits">Rascas por paquete</label><input id="catalogNewUnits" type="number" min="1" max="10000" step="1" inputmode="numeric" placeholder="Se propone según el precio"></div>
+            <div class="mini" id="catalogNewPackHint">Comprueba las unidades antes de añadirlo.</div>
+            <div class="field"><label for="catalogNewStatus">Tipo</label><select id="catalogNewStatus"><option value="voluntario">Voluntario</option><option value="obligatorio">Obligatorio</option></select></div>
+            <button type="button" class="btn primary full" id="catalogAddBtn">Añadir al catálogo</button>
+            <div id="catalogNewMessage" class="mini" role="status" aria-live="polite"></div>
+          </div>
+        </details>
+        <div id="scratchCatalogMessage" class="mini" role="status" aria-live="polite" style="margin-top:8px"></div>
+      </div>
+
       <div class="settings-section">
         <h3>Cómo usar Cuenta Clara</h3>
         <div class="mini">Una guía rápida para empezar y entender los conceptos principales.</div>
@@ -6181,7 +6225,7 @@
               <strong>Versión de Cuenta Clara</strong>
               <span id="updateHelpText">Busca la última versión publicada y recarga la app.</span>
             </div>
-            <span class="version-badge" id="appVersionBadge">v0.85.0</span>
+            <span class="version-badge" id="appVersionBadge">v0.87.0</span>
           </div>
           <button class="btn secondary full" id="updateAppBtn" type="button">↻ Actualizar Cuenta Clara</button>
           <div class="update-status" id="updateStatus" aria-live="polite"></div>
@@ -6207,7 +6251,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
-const APP_VERSION = "0.85.0";
+const APP_VERSION = "0.87.0";
 
 /* ===== Cuenta Clara · licencia online ===== */
 const LICENSE_API_URL="https://sqrabuanhcrddbaemqcv.supabase.co/functions/v1/validate-license";
@@ -6608,6 +6652,7 @@ const SCRATCH_CATALOG = [
   {name:"7 de la Suerte 2026", price:0.50, prizePct:55, group:"resto", status:"voluntario"},
   {name:"Siete y Media 2026", price:1, prizePct:59, group:"resto", status:"obligatorio"},
   {name:"El Gato de la Fortuna", price:1, prizePct:59, group:"resto", status:"voluntario"},
+  {name:"Fechas Ganadoras", price:1, prizePct:59, group:"resto", status:"voluntario"},
   {name:"X10 2026", price:2, prizePct:64, group:"alto", status:"obligatorio"},
   {name:"Las Mil y Una Noches", price:2, prizePct:64, group:"alto", status:"obligatorio"},
   {name:"Rasca Abeja Reina", price:2, prizePct:64, group:"alto", status:"voluntario"},
@@ -6628,7 +6673,73 @@ const scratchGroupLabel = group => ({
   alto:"Alto % de premios",
   muy_alto:"Muy alto % de premios"
 }[group] || "Sin clasificar");
-const scratchCatalogItem = name => SCRATCH_CATALOG.find(x=>x.name===name) || null;
+// v87: preferencias locales separadas del catálogo base y de las jornadas históricas.
+const scratchCatalogKey = name => String(name||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim().replace(/\s+/g," ");
+const safeScratchName = name => typeof name==="string" && name.length<=70 && /^[\p{L}\p{N}][\p{L}\p{N} .()’'\-]*$/u.test(name) && !Object.prototype.hasOwnProperty.call(Object.prototype,name);
+function validCustomScratch(row){
+  return row && safeScratchName(row.name) && Number.isFinite(row.price) && row.price>0 && row.price<=100 &&
+    Number.isFinite(row.prizePct) && row.prizePct>=0 && row.prizePct<=100 &&
+    ["resto","alto","muy_alto"].includes(row.group) && ["voluntario","obligatorio"].includes(row.status) &&
+    Number.isInteger(row.units) && row.units>=1 && row.units<=10000 &&
+    Number.isFinite(row.packValue) && Math.abs(row.packValue-Math.round(row.price*row.units*100)/100)<0.00001;
+}
+function scratchCatalogPrefs(){
+  const raw=data.scratchCatalogSettings;
+  const source=raw && typeof raw==="object"&&!Array.isArray(raw)?raw:{};
+  const known=new Set(SCRATCH_CATALOG.map(x=>scratchCatalogKey(x.name)));
+  const custom=[];
+  for(const item of Array.isArray(source.custom)?source.custom:[]){
+    if(!validCustomScratch(item)||known.has(scratchCatalogKey(item.name))) continue;
+    known.add(scratchCatalogKey(item.name));
+    custom.push({...item});
+  }
+  const retired=Array.isArray(source.retired)?[...new Set(source.retired.filter(x=>typeof x==="string"&&known.has(scratchCatalogKey(x))).map(scratchCatalogKey))]:[];
+  const status=Object.create(null);
+  if(source.status && typeof source.status==="object"){
+    for(const [key,value] of Object.entries(source.status)){
+      if(known.has(key)&&["voluntario","obligatorio"].includes(value)) status[key]=value;
+    }
+  }
+  return {custom,retired,status};
+}
+function scratchCatalogAll(){
+  const prefs=scratchCatalogPrefs();
+  return [...SCRATCH_CATALOG,...prefs.custom].map(item=>{
+    const key=scratchCatalogKey(item.name);
+    const status=prefs.status[key] || (item.voluntaryFrom && isoToday()>=item.voluntaryFrom?"voluntario":item.status);
+    return {...item,status,retired:prefs.retired.includes(key)};
+  });
+}
+const scratchCatalogItem = name => scratchCatalogAll().find(x=>x.name===name) || null;
+function scratchCatalogForDay(day=null){
+  const recorded=new Set((day?.scratchPacks||[]).filter(x=>!x.legacy).map(x=>x.product));
+  return scratchCatalogAll().filter(x=>!x.retired||recorded.has(x.name));
+}
+function scratchCatalogSetRetired(name,retired){
+  const item=scratchCatalogItem(name);
+  if(!item) return false;
+  const prefs=scratchCatalogPrefs(), key=scratchCatalogKey(item.name);
+  prefs.retired=prefs.retired.filter(x=>x!==key);
+  if(retired) prefs.retired.push(key);
+  data.scratchCatalogSettings=prefs;
+  saveData(); return true;
+}
+function scratchCatalogSetStatus(name,status){
+  if(!scratchCatalogItem(name)||!["obligatorio","voluntario"].includes(status))return false;
+  const prefs=scratchCatalogPrefs();
+  prefs.status[scratchCatalogKey(name)]=status;
+  data.scratchCatalogSettings=prefs; saveData();return true;
+}
+function scratchCatalogAdd(row){
+  if(!validCustomScratch(row))return "Comprueba los datos del nuevo rasca.";
+  const key=scratchCatalogKey(row.name);
+  const known=scratchCatalogAll().some(x=>scratchCatalogKey(x.name)===key);
+  const historical=Object.values(data.months||{}).some(m=>(m.days||[]).some(d=>(d.scratchPacks||[]).some(x=>!x.legacy&&scratchCatalogKey(x.product)===key)));
+  if(known||historical||["navidad","rasca navidad","rascas anteriores"].includes(key))return "Ese nombre ya existe en el catálogo o histórico. Si está finalizado, reactívalo.";
+  const prefs=scratchCatalogPrefs();
+  prefs.custom.push({...row});
+  data.scratchCatalogSettings=prefs;saveData();return "";
+}
 const scratchPackValue = price => Number(price) <= 2 ? 100 : 150;
 let tempScratchPacks = [];
 let tempCoupons = [];
@@ -7437,7 +7548,7 @@ function sumDays(month){
 }
 function scratchMonthStats(month){
   let packs=0, sales=0;
-  const byProduct={};
+  const byProduct=Object.create(null);
   const groupSales={resto:0,alto:0,muy_alto:0};
   (month.days||[]).forEach(d=>{
     sales += Number(d.rascas||0);
@@ -7508,7 +7619,7 @@ function renderScratchHistory(){
   const periodEl=$("scratchHistoryPeriod"), productEl=$("scratchHistoryProduct");
   if(!periodEl||!productEl) return;
   const selectedProduct=productEl.value;
-  const names=new Set(SCRATCH_CATALOG.map(x=>scratchHistoryProductName(x.name)));
+  const names=new Set(scratchCatalogAll().map(x=>scratchHistoryProductName(x.name)));
   for(const month of Object.values(data.months||{})){
     for(const day of month.days||[]) for(const row of day.scratchPacks||[]){
       if(row&&!row.legacy&&row.product) names.add(scratchHistoryProductName(row.product));
@@ -9236,9 +9347,76 @@ function addActiveTemp(){
 }
 window.removeActiveTemp=i=>{tempActiveBets.splice(i,1);renderActiveSelected();};
 
-function populateScratchCatalog(){
-  $("scratchProduct").innerHTML = SCRATCH_CATALOG.map((x,i)=>`<option value="${i}">${x.name} · ${String(x.price).replace('.',',')} €</option>`).join("");
+let scratchDayChoices=[];
+function populateScratchCatalog(day=null){
+  scratchDayChoices=scratchCatalogForDay(day);
+  $("scratchProduct").innerHTML = scratchDayChoices.length?scratchDayChoices.map((x,i)=>`<option value="${i}">${escapeAdminHtml(x.name)} · ${String(x.price).replace('.',',')} €${x.retired?' · finalizado':''}</option>`).join(""):'<option value="">No hay rascas a la venta</option>';
+  $("scratchProduct").disabled=!scratchDayChoices.length;
+  $("addScratchBtn").disabled=!scratchDayChoices.length;
 }
+function renderScratchCatalogSettings(){
+  const all=scratchCatalogAll();
+  const active=all.filter(x=>!x.retired), retired=all.filter(x=>x.retired);
+  const row=x=>`<div class="scratch-catalog-row">
+    <div><strong>${escapeAdminHtml(x.name)}</strong><div class="mini scratch-catalog-meta">${fmt(x.price)} · ${x.prizePct.toLocaleString("es-ES")}% premios · ${scratchGroupLabel(x.group)} · Paq. ${fmt(x.packValue??scratchPackValue(x.price))}</div></div>
+    <div class="scratch-catalog-actions"><div class="field"><label>Tipo</label><select aria-label="Tipo de ${escapeAdminHtml(x.name)}" data-scratch-status="${escapeAdminHtml(x.name)}"><option value="voluntario" ${x.status==="voluntario"?"selected":""}>Voluntario</option><option value="obligatorio" ${x.status==="obligatorio"?"selected":""}>Obligatorio</option></select></div>
+    <button class="btn ${x.retired?"secondary":"ghost"}" type="button" data-scratch-toggle="${escapeAdminHtml(x.name)}" aria-label="${x.retired?"Reactivar":"Finalizar venta de"} ${escapeAdminHtml(x.name)}">${x.retired?"Reactivar":"Finalizar venta"}</button></div></div>`;
+  $("scratchCatalogActiveTitle").textContent=`Rascas a la venta (${active.length})`;
+  $("scratchCatalogRetiredTitle").textContent=`Rascas finalizados (${retired.length})`;
+  $("scratchCatalogActiveList").innerHTML=active.length?active.map(row).join(""):'<div class="mini">No tienes rascas a la venta. Reactiva uno o añade uno nuevo.</div>';
+  $("scratchCatalogRetiredList").innerHTML=retired.length?retired.map(row).join(""):'<div class="mini">Todavía no has finalizado ningún rasca.</div>';
+}
+function suggestScratchGroup(value){
+  if(value>=55&&value<=59)return "resto";
+  if(value>=64&&value<=65.5)return "alto";
+  if(value>=69.5&&value<=74)return "muy_alto";
+  return "";
+}
+function updateCatalogPackHint(fill=false){
+  const price=Number($("catalogNewPrice").value);
+  if(fill && price>0) {
+    const proposed=scratchPackValue(price)/price;
+    $("catalogNewUnits").value=Number.isInteger(proposed)?String(proposed):"";
+  }
+  const units=Number($("catalogNewUnits").value);
+  $("catalogNewPackHint").textContent=price>0&&Number.isInteger(units)&&units>0?`Paquete de ${units} rascas · ${fmt(price*units)}. Confirma que coincide con tu paquete real.`:"Introduce el precio y las unidades del paquete.";
+}
+function addScratchFromSettings(){
+  const name=$("catalogNewName").value.trim().replace(/\s+/g," ");
+  const price=Number($("catalogNewPrice").value), units=Number($("catalogNewUnits").value);
+  const prizePct=Number($("catalogNewPrize").value), group=$("catalogNewGroup").value,status=$("catalogNewStatus").value;
+  if(!$("catalogNewPrize").value.trim()||!$("catalogNewPrice").value.trim()){
+    $("catalogNewMessage").textContent="Introduce el precio y el porcentaje de premios.";return;
+  }
+  const message=scratchCatalogAdd({name,price,prizePct,group,status,units,packValue:Math.round(price*units*100)/100});
+  if(message){$("catalogNewMessage").textContent=message;return;}
+  for(const id of ["catalogNewName","catalogNewPrice","catalogNewPrize","catalogNewUnits","catalogNewGroup"])$(id).value="";
+  $("catalogNewStatus").value="voluntario";
+  updateCatalogPackHint();
+  $("catalogNewMessage").textContent=`${name} añadido correctamente.`;
+  renderScratchCatalogSettings();renderScratchHistory();toast("Rasca añadido");
+}
+$("scratchCatalogSettingsSection").addEventListener("click",e=>{
+  const button=e.target.closest("[data-scratch-toggle]");
+  if(!button)return;
+  const item=scratchCatalogItem(button.dataset.scratchToggle);
+  if(!item)return;
+  scratchCatalogSetRetired(item.name,!item.retired);
+  renderScratchCatalogSettings();
+  const msg=item.retired?`${item.name} vuelve a estar a la venta.`:`${item.name} finalizado. Su histórico se conserva.`;
+  $("scratchCatalogMessage").textContent=msg;toast(msg);
+});
+$("scratchCatalogSettingsSection").addEventListener("change",e=>{
+  const name=e.target.dataset.scratchStatus;
+  if(name&&scratchCatalogSetStatus(name,e.target.value)){$("scratchCatalogMessage").textContent="Tipo de rasca guardado.";toast("Tipo guardado");}
+});
+$("catalogNewPrice").addEventListener("input",()=>updateCatalogPackHint(true));
+$("catalogNewUnits").addEventListener("input",()=>updateCatalogPackHint());
+$("catalogNewPrize").addEventListener("input",()=>{
+  const text=$("catalogNewPrize").value;
+  $("catalogNewGroup").value=text?suggestScratchGroup(Number(text)):"";
+});
+$("catalogAddBtn").addEventListener("click",addScratchFromSettings);
 function scratchTempTotal(){
   return tempScratchPacks.reduce((a,x)=>{
     if(x.firstPackFree) return a;
@@ -9266,7 +9444,7 @@ function renderScratchSelected(){
 }
 window.removeScratchTemp = i => { tempScratchPacks.splice(i,1); renderScratchSelected(); };
 function addScratchTemp(){
-  const item=SCRATCH_CATALOG[Number($("scratchProduct").value||0)];
+  const item=scratchDayChoices[Number($("scratchProduct").value||0)];
   const qty=Math.max(0,Math.round(Number($("scratchQty").value||0)));
   const firstPackFree=!!$("scratchFirstPackFree")?.checked;
   const deferred=!!$("scratchDeferred")?.checked;
@@ -9287,7 +9465,7 @@ function addScratchTemp(){
   );
   if(existing) existing.qty=Number(existing.qty||0)+qty;
   else tempScratchPacks.push({
-    product:item.name,price:item.price,packValue:scratchPackValue(item.price),qty,
+    product:item.name,price:item.price,packValue:item.packValue??scratchPackValue(item.price),qty,
     group:item.group,prizePct:item.prizePct,status:item.status,
     firstPackFree,
     deferredLiquidation:deferred,
@@ -9545,7 +9723,7 @@ function openDayDialog(day=null){
   renderActiveSelected();
   $("bonoQty").value = day && isMondayDate(day.date) ? blankIfZero(Number(day.bonoQty||0)) : "";
   updateBonoAvailability();
-  populateScratchCatalog();
+  populateScratchCatalog(day);
   if(day && Array.isArray(day.scratchPacks) && day.scratchPacks.length){
     tempScratchPacks = day.scratchPacks.map(x=>({...x}));
   } else if(day && Number(day.rascas||0)>0){
@@ -10326,6 +10504,7 @@ $("settingsBtn").addEventListener("click",()=>{
   $("overrideDate").value=isoToday();
   renderOverrides();
   renderCollaboratorSettings();
+  renderScratchCatalogSettings();
   $("settingsDialog").showModal();
 });
 $("saveSettingsBtn").addEventListener("click",()=>{

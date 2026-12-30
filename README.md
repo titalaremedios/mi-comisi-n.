@@ -16,7 +16,7 @@ Aplicación web móvil para vendedores de la ONCE orientada al control personal 
 Los datos se guardan localmente en el navegador del dispositivo.
 
 ## Versión
-v0.85.0
+v0.87.0
 
 
 ### Nuevo en v0.22
@@ -443,3 +443,16 @@ Rascas aplazados incorporados hoy entran en la liquidación de hoy; jornadas ord
 - Se distinguen paquetes computables, no computables y aplazados pendientes. Los aplazados se cuentan únicamente en su jornada original, no al liberarlos ni al liquidarlos.
 - Los registros antiguos sin detalle de paquetes se indican como incompletos; no se inventan cantidades.
 - Sin cambios en los cálculos de comisiones, ventas ni liquidaciones o en los datos guardados. ZIP con manifest e iconos originales.
+
+## v86 — Fechas Ganadoras
+- Nuevo rasca de 1 € por unidad, 59 % de premios (Resto de productos); paquete de 100 €, conforme a la regla existente del catálogo.
+- Carácter obligatorio o voluntario sin confirmar.
+- Disponible en el registro de jornadas y estadísticas históricas. Sin cambios en los tramos, los datos anteriores ni las liquidaciones.
+- Para GitHub, extraer el ZIP y subir sus seis archivos sueltos a la raíz del repositorio, no la carpeta.
+
+## v87 — Catálogo de rascas personalizable
+- Ajustes > Gestionar catálogo de rascas: finalizar venta y reactivar. Los finalizados desaparecen de nuevas jornadas, pero se mantienen sus registros, liquidaciones y estadísticas, incluidos los aplazados. Al editar una jornada antigua se permite corregir los finalizados que ya figuran en ella.
+- Añadir rasca con nombre, precio, porcentaje de premios, grupo de comisión, unidades del paquete y tipo; las unidades se proponen según la regla existente, pero pueden ajustarse. También se puede cambiar el tipo de un rasca.
+- Fechas Ganadoras: voluntario. Las Mil y Una Noches sigue activo hasta que decidas finalizarlo.
+- Preferencias locales guardadas automáticamente e incluidas en la copia de seguridad; no se modifican jornadas ni comisiones previas.
+- Publicación: descomprimir y subir los seis archivos sueltos (incluido manifest.webmanifest) a la raíz del repositorio.
